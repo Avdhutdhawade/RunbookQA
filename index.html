@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RunbookQA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#142e31;font:16px/1.55 system-ui,sans-serif}
+main{width:min(820px,92%);margin:4vh auto}header,.row,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #cdd9d4;padding-bottom:16px}
+strong{letter-spacing:-.04em;font-size:22px}small,aside{color:#446365}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.045em;margin:40px 0 16px}
+input,select,button,article{border:1px solid #c9d6d0;background:white;border-radius:9px;font:inherit;padding:11px}
+input[type=text]{flex:1;min-width:170px;padding:14px}button{cursor:pointer;background:#085c52;color:white;font-weight:600;padding:14px 22px;border:0}
+button:disabled{opacity:.55}select, label,aside{font-size:14px}.row{margin-top:14px}
+.row button{font-size:13px;padding:7px 12px;background:#e2ece6;color:#165143}button:hover{filter:brightness(.93)}
+article{margin:12px 0;padding:17px 20px}article p{margin:7px 0}h2{font-size:18px;margin:0}
+#status{font-weight:600;margin-top:28px}.answer{background:#e5f2ec;border-color:#75af96}
+</style></head><body><main>
+<header><strong>RunbookQA</strong><small>Local workspace &nbsp; / &nbsp; Engineering notes</small></header>
+<h1>What are you troubleshooting?</h1>
+<form id="ask"><input id="q" type="text" aria-label="Question" required minlength="3" maxlength="500" placeholder="Why are Kafka notifications arriving late?"><button id="go">Search</button></form>
+<div class="row"><select id="ranker" aria-label="Retrieval method"><option value="bm25">BM25 search</option><option value="overlap">Word overlap</option></select><label><input type="checkbox" id="llm"> Generate an answer with local Ollama</label></div>
+<div class="row" id="examples"><button>Kafka delays</button><button>Docker ports</button><button>Missing landmarks</button></div>
+<p id="status" role="status">Select an example or search your notes.</p><section id="out"></section>
+<aside>Sample runbooks are fictional. Check the passages before acting on a suggestion.</aside>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const samples=['Why are Kafka notifications arriving late?','Docker says the port is already allocated','Which camera view helps with elbow occlusion?'];
+const feedback={retrieved:'Matching passages',generated:'Answer with cited passages',no_match:'No matches. Try a service name or an error message.',model_unavailable:'Local model unavailable. Showing search results.',unverified:'No supported answer or valid source IDs. Showing passages only.'};
+function card(title,body,source,answer=false){
+ const a=document.createElement('article');if(answer)a.className='answer';
+ for(const [tag,content] of [['h2',title],['p',body],['small',source]]){
+  const node=document.createElement(tag);node.textContent=content;a.append(node)
+ }el('out').append(a)
+}
+el('llm').onchange=()=>el('go').textContent=el('llm').checked?'Ask':'Search';
+document.querySelectorAll('#examples button').forEach((b,i)=>b.onclick=()=>{
+ if(!el('go').disabled){el('q').value=samples[i];el('ask').requestSubmit()}
+});
+el('ask').onsubmit=async event=>{
+ event.preventDefault();if(el('go').disabled)return;
+ el('out').replaceChildren();el('status').textContent='Checking local notes…';el('go').disabled=true;
+ try{
+  const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:el('q').value,mode:el('ranker').value,generate:el('llm').checked})});
+  if(!response.ok)throw Error('Check the question and try again.');
+  const result=await response.json();el('status').textContent=feedback[result.status];
+  if(result.answer)card('Local model',result.answer,'Cited passages: '+result.sources.join(', '),true);
+  result.passages.forEach((p,i)=>card('['+(i+1)+'] '+p.title,p.body,p.id))
+ }catch(error){el('status').textContent=error.message}finally{el('go').disabled=false}
+};
+</script></body></html>

@@ -1,0 +1,22 @@
+[
+ ["Why are Kafka notifications arriving late?", "notifications/consumer-lag"],
+ ["How can I spot an uneven partition backlog?", "notifications/consumer-lag"],
+ ["The worker sent the same email twice after a crash", "notifications/duplicate-delivery"],
+ ["What should I use as an idempotency key?", "notifications/duplicate-delivery"],
+ ["What should happen after HTTP 429?", "notifications/provider-throttling"],
+ ["How should the sender handle provider rate limits?", "notifications/provider-throttling"],
+ ["Where do malformed JSON events go?", "notifications/invalid-payload"],
+ ["A Kafka deserialization error blocks one partition", "notifications/invalid-payload"],
+ ["Redis is unavailable should jobs still be dispatched?", "notifications/redis-outage"],
+ ["Docker says the port is already allocated", "services/port-conflict"],
+ ["What mapping do I change if 8080 is busy?", "services/port-conflict"],
+ ["Postman works but OPTIONS returns 405 in Chrome", "services/cors-preflight"],
+ ["Why does the browser send a preflight before POST?", "services/cors-preflight"],
+ ["Why does Hibernate fail to determine the dialect?", "services/database-startup"],
+ ["PostgreSQL connection fails at startup", "services/database-startup"],
+ ["I keep getting redirected to login after authentication", "services/missing-session"],
+ ["Where can I see signup messages in Mailpit?", "services/verification-email"],
+ ["My detector picks the wicketkeeper on a straight drive", "video/wrong-player"],
+ ["Which camera view helps with elbow occlusion?", "video/missing-elbow"],
+ ["How should I handle low visibility landmarks?", "video/missing-elbow"]
+]

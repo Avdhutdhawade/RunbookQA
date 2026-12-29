@@ -1,0 +1,5 @@
+12 passages, 20 synthetic questions, one target passage per question.
+overlap: Hit@1 19/20, Hit@3 19/20, MRR@3 0.950
+   What mapping do I change if 8080 is busy? | expected: services/port-conflict | found: []
+bm25: Hit@1 19/20, Hit@3 19/20, MRR@3 0.950
+   What mapping do I change if 8080 is busy? | expected: services/port-conflict | found: ['services/database-startup']
