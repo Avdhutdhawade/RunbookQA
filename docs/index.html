@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Search twelve engineering runbooks for Kafka, Redis, Docker, browser and computer vision issues.">
+<title>RunbookQA · Engineering notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:#163431;font:16px/1.55 system-ui,sans-serif}
+main{width:min(870px,91%);margin:auto}
+header,nav,form,footer,.meta,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.meta{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid #ccd8d4}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.05em}
+a{color:#155c54;font-weight:600;text-underline-offset:4px}
+header a{font-size:14px}
+section{padding:48px 0 22px}
+.eyebrow,small{font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:#297367}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.12;margin:10px 0 22px;letter-spacing:-.047em;max-width:100%}
+form{border:1px solid #acbeb7;border-radius:13px;background:#fff;padding:7px;box-shadow:0 3px 8px #183c3510;flex-wrap:nowrap}
+form:focus-within{outline:2px solid #19685d}
+input,button{font:inherit;color:inherit}
+input{width:100%;min-width:0;border:0;padding:10px;background:transparent;outline:none}
+button{background:#0b5e53;color:white;padding:11px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.92)}
+nav{margin-top:15px;gap:8px}
+nav button{background:#e4eee8;color:#174c42;font-size:13px;padding:7px 12px;border-radius:24px}
+.meta{margin:8px 0 14px;font-size:14px;color:#526762}
+article{padding:20px 23px;border:1px solid #d6dfdc;background:white;border-radius:12px;margin:12px 0}
+h2{font-size:20px;margin:4px 0;letter-spacing:-.025em}
+p{margin:6px 0;color:#374e49}
+mark{background:#ffebae;color:inherit;border-radius:2px}
+footer{border-top:1px solid #ccd8d4;margin:28px 0;padding:20px 0;font-size:14px;color:#45625b}
+footer p{max-width:630px}
+@media(max-width:540px){section{padding:28px 0 16px}article{padding:16px}button{padding:10px 12px}header{padding:16px 0}input{padding:8px 4px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#095f52"/><path d="M7 9l6 6-6 6M15 21h8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>RunbookQA</div>
+<a href="https://github.com/avdhutdhawade/RunbookQA">View source ↗</a>
+</header>
+<section>
+<div class="eyebrow">Engineering notes · Search demo</div>
+<h1>What are you troubleshooting?</h1>
+<form id="search"><input id="query" type="search" placeholder="Search runbooks or paste an error" maxlength="500" aria-label="Search engineering notes"><button>Search</button></form>
+<nav aria-label="Example searches">
+<button data-q="Why are Kafka notifications arriving late?">Kafka delays</button>
+<button data-q="Docker reports a port is already allocated">Docker ports</button>
+<button data-q="Browser OPTIONS returns 405">CORS errors</button>
+<button data-q="Which view helps with elbow occlusion?">Pose detection</button>
+</nav>
+</section>
+<div class="meta"><strong id="status" role="status"></strong><span>Word overlap · In browser</span></div>
+<div id="results"></div>
+<noscript>Enable JavaScript to search the sample notes.</noscript>
+<footer><p>Search runs in this browser using fictional incident notes. The local Python app also supports BM25 and optional answers from Ollama.</p><a href="https://github.com/avdhutdhawade/RunbookQA#run-on-windows">Local setup ↗</a></footer>
+</main>
+<script src="./samples.js"></script>
+<script src="./search.js"></script>
+<script>
+const query = document.getElementById('query');
+const results = document.getElementById('results');
+function render() {
+  const text = query.value.trim();
+  const hits = text ? rank(text) : notes;
+  const keywords = new Set(words(text));
+  document.getElementById('status').textContent = text ?
+    (hits.length ? hits.length+' matching '+(hits.length===1?'passage':'passages') : 'No matches. Try a service name or error code.') :
+    'All '+notes.length+' passages';
+  results.replaceChildren();
+  for(const note of hits){
+    const card = document.createElement('article');
+    for (const [tag, value] of [['small',note.id.split('/')[0]], ['h2',note.title], ['p',note.body]]) {
+      const line = document.createElement(tag);
+      for(const part of value.split(/([a-z0-9]+)/i)) {
+        if(tag!=='small' && keywords.has(part.toLowerCase())) {
+          const highlight = document.createElement('mark');
+          highlight.textContent = part;
+          line.append(highlight);
+        } else line.append(part);
+      }
+      card.append(line);
+    }
+    results.append(card);
+  }
+}
+document.getElementById('search').onsubmit = event => { event.preventDefault(); render(); };
+query.oninput = render;
+document.querySelectorAll('nav button').forEach(button => {
+  button.onclick = () => { query.value = button.dataset.q; render(); };
+});
+render();
+</script>
+</body></html>
